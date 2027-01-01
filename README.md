@@ -2,7 +2,7 @@
 
 Demo independiente para **Taller Nube**, un negocio ficticio. Incluye chat contextual con FAQ editable, memoria local voluntaria, captura y cualificación con consentimiento, derivación a una persona y un panel para cambiar estados y simular seguimiento.
 
-![Chat y panel con dos solicitudes ficticias](docs/demo.png)
+![Conversación sobre un taller y solicitud ficticia en seguimiento](docs/demo.png)
 
 ## Prueba rápida
 
@@ -17,7 +17,7 @@ Abre [http://127.0.0.1:4173](http://127.0.0.1:4173).
 1. Marca **Guardar conversación ficticia en este navegador**, pulsa **Precios** y pregunta «¿Y eso qué incluye?». Recarga para comprobar que se recupera el chat.
 2. Escribe «Quiero reservar». Registra una solicitud con `Visitante demo` y `visitante@example.com`. Selecciona **Talleres** y **Este mes** y marca el consentimiento.
 3. Cambia el estado a **En revisión** y pulsa **Simular seguimiento**. Abre **Actividad** para ver qué se registró.
-4. Escribe «Quiero hablar con una persona», pulsa **Pedir derivación** y guarda otra solicitud con `contacto@example.com`. Observa la pausa del chat. Pulsa **Reanudar asistente** para devolverle el control.
+4. Para probar el traspaso, escribe «Necesito ayuda del equipo», pulsa **Pedir derivación** y guarda otra solicitud con `contacto@example.com`. Observa la pausa del chat. Pulsa **Reanudar asistente** para devolverle el control.
 5. Desmarca la opción de memoria para eliminar la copia persistente del chat. Usa **Borrar datos de la demo** para limpiar todas las solicitudes y la actividad del navegador.
 
 ## Construcción y personalización
@@ -47,7 +47,7 @@ El adaptador opcional reformula una entrada de la base cuando la consulta coinci
 - El registro guarda las últimas 100 actividades con categoría, fecha y detalles como tema o estado. El botón de borrado limpia solicitudes, conversación guardada, pausa y actividad.
 - La derivación crea una solicitud visible en el panel. La demo funciona sin WhatsApp, Meta, correo saliente ni contactos humanos reales.
 - La clasificación usa palabras clave en español y puede equivocarse con preguntas ambiguas. El panel local carece de cuentas de operador y de sincronización entre dispositivos. Está pensado para una demostración local con datos ficticios.
-- Licencia pendiente de decisión antes de una eventual publicación. El proyecto aún no concede una licencia de redistribución.
+- Licencia de redistribución pendiente de decisión.
 
 ## Pruebas y evidencia
 
@@ -59,14 +59,14 @@ Este comando comprueba que hay cero dependencias npm directas y transitivas, apl
 
 La prueba de navegador opcional usa Python y Playwright, separados de la demo. Con el servidor iniciado y Playwright configurado con Chromium, ejecuta `python scripts/browser-smoke.py`. En Windows, puedes usar Edge instalado configurando `DEMO_BROWSER_CHANNEL=msedge`. `DEMO_URL` permite probar otro puerto y `DEMO_SCREENSHOT=1` regenera la captura con datos ficticios. Para probar el simulador, inicia la demo con `CHANNEL_SIMULATOR_ENABLED=true` y ejecuta el guion con `DEMO_EXPECT_CHANNEL=1`. Mantén el modelo apagado para estos recorridos.
 
-Validación de esta versión en Windows con Node.js 26.15 y Microsoft Edge. Pasaron 9 pruebas de Node y 2 recorridos de navegador, con el simulador de bandeja apagado y encendido. Se comprobó respuesta contextual, memoria voluntaria, consentimiento obligatorio, correo ficticio, cualificación, derivación con pausa y reanudación, seguimiento, persistencia tras recarga, ancho móvil de 375 px y borrado. Todas las solicitudes de red de la página fueron al servidor local durante las pruebas. Las pruebas del adaptador usan una respuesta y un fallo simulados.
+Validación de esta versión en Windows con Node.js 26.15 y Microsoft Edge. Pasaron 10 pruebas de Node y 2 recorridos de navegador, con el simulador de bandeja apagado y encendido. Se comprobó la presentación del asistente, respuesta contextual, memoria voluntaria, consentimiento obligatorio, correo ficticio, cualificación, derivación con pausa y reanudación, seguimiento, persistencia tras recarga, ancho móvil de 375 px y borrado. Todas las solicitudes de red de la página fueron al servidor local durante las pruebas. Las pruebas del adaptador usan una respuesta y un fallo simulados.
 
 ## Estado de fases
 
 | Fase | Estado |
 | --- | --- |
 | 01 · Base funcional | Chat contextual, memoria voluntaria, cualificación con consentimiento, pausa por derivación, simulación de canal y seguimiento disponibles. |
-| 01 · Validación | 9 pruebas de Node y 2 recorridos de navegador aprobados. |
+| 01 · Validación | 10 pruebas de Node y 2 recorridos de navegador aprobados. |
 | 02 · Preparación para portafolio | Pendiente de decidir la licencia y revisar el material de publicación. |
 
 ## English summary

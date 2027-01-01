@@ -24,7 +24,7 @@ Añádela al final de `entries` y recarga. Prueba tanto el botón **Materiales**
 
 En [`web/domain.mjs`](../web/domain.mjs), convierte cada mensaje en una categoría. La derivación tiene prioridad sobre el interés de contacto. Después se prueban saludos cortos y coincidencias de FAQ. La normalización ignora mayúsculas y tildes. Añade un término a la entrada si debería activar esa FAQ. Añádelo a la regla de interés o de derivación si debería abrir un formulario. Prueba «Quiero reservar» y «Quiero un asesor para reservar» para comprobar dicha prioridad.
 
-El navegador mantiene los temas de la última FAQ y los usa en frases como «¿Y eso qué incluye?». `classify` recibe esos identificadores como contexto. `app.mjs` guarda hasta 40 entradas en la memoria del navegador cuando el visitante marca su opción. La prueba rápida muestra cómo activar, recargar y borrar la memoria persistente.
+El navegador mantiene los temas de la última FAQ y los usa en frases como «¿Y eso qué incluye?». `classify` recibe esos identificadores como contexto. Define `followup` en una entrada para dar más detalle cuando el visitante retome el tema. `app.mjs` guarda hasta 40 entradas en la memoria del navegador cuando el visitante marca su opción. La prueba rápida muestra cómo activar, recargar y borrar la memoria persistente.
 
 Para adaptar la demo a otro negocio, sustituye `business`, `greeting` y las entradas por material propio. Cambia los términos de intención y los plazos de interés para que encajen con su oferta. Escribe al menos una pregunta natural por intención y añade una comprobación de las palabras que se puedan confundir.
 
@@ -39,7 +39,7 @@ Para cambiar la cualificación, edita las opciones de tema en la base de conocim
 | Módulo | Cómo construirlo | Cómo usarlo |
 | --- | --- | --- |
 | Solicitudes | Renderiza las fichas de `state.leads` y conecta el selector con `updateStatus`. | Cambia una ficha a **En revisión** y luego a **Cerrado**. Comprueba el contador de abiertas. |
-| Derivación | Reutiliza el formulario con tipo `handoff`. Al guardarlo, fija la pausa local. El botón de reanudación cambia ese estado y añade una actividad. | Escribe «Quiero hablar con una persona», guarda la derivación y recarga. Prueba **Reanudar asistente**. |
+| Derivación | Reutiliza el formulario con tipo `handoff`. Al guardarlo, fija la pausa local. El botón de reanudación cambia ese estado y añade una actividad. | Escribe «Necesito ayuda del equipo», guarda la derivación y recarga. Prueba **Reanudar asistente**. |
 | Seguimiento | En una ficha abierta, conecta el botón con `simulateFollowup`. Guarda la fecha y un evento local. | Pulsa **Simular seguimiento** y comprueba la entrada en **Actividad**. |
 | Registro y borrado | Añade eventos desde las operaciones de dominio, limita el registro a 100 entradas y da un control para quitar la clave de almacenamiento de la demo. | Revisa **Actividad** y usa **Borrar datos de la demo** para restaurar el saludo y dejar el panel vacío. |
 

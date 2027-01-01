@@ -137,7 +137,7 @@ async function send(value, source = 'web') {
   if (result.entries) session = { ...session, topics: result.entries.map(entry => entry.id) };
   const currentRevision = revision;
   let reply = result.answer;
-  if (modelEnabled && result.entries?.length === 1) {
+  if (modelEnabled && !result.contextual && result.entries?.length === 1) {
     busy = true;
     renderControls();
     reply = await improve(result.entries[0], result.answer);
@@ -252,8 +252,8 @@ leadForm.addEventListener('submit', event => {
   const error = byId('lead-error');
   const confirmation = {
     text: leadKind === 'handoff'
-      ? 'Tu derivación quedó registrada. El asistente está en pausa hasta que se reanude desde la demo.'
-      : 'Tu solicitud quedó registrada en el panel.',
+      ? 'Ya quedó anotada tu solicitud para el equipo del taller.'
+      : '¡Listo! Anoté tu solicitud.',
     sender: 'assistant'
   };
   try {
@@ -308,6 +308,5 @@ window.addEventListener('storage', event => {
 render();
 fetch('/api/config').then(response => response.json()).then(config => {
   modelEnabled = config.modelEnabled === true;
-  if (modelEnabled) byId('mode').textContent = 'Modelo local habilitado';
   byId('sample-channel').hidden = config.channelSimulatorEnabled !== true;
 }).catch(() => {});

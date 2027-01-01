@@ -1,13 +1,14 @@
 export const knowledge = {
   business: 'Taller Nube',
-  greeting: '¡Hola! Soy el asistente de Taller Nube. Puedo responder dudas sobre nuestros talleres o registrar una solicitud de contacto.',
+  greeting: '¡Hola! Soy el asistente de Taller Nube. ¿En qué te puedo ayudar? Puedo contarte sobre los talleres o tomar una solicitud de contacto.',
   entries: [
     {
       id: 'precios',
       label: 'Precios',
       question: '¿Cuánto cuesta un taller?',
       terms: ['precio', 'precios', 'cuesta', 'costo', 'tarifa', 'valor'],
-      answer: 'El taller de inicio cuesta 25 créditos ficticios e incluye los materiales. El taller avanzado cuesta 40 créditos ficticios.'
+      answer: 'El taller de inicio cuesta 25 créditos ficticios e incluye los materiales. El taller avanzado cuesta 40 créditos ficticios.',
+      followup: 'Para el taller de inicio te damos arcilla y herramientas de modelado. Ya están incluidas en el precio.'
     },
     {
       id: 'horarios',

@@ -5,6 +5,7 @@ export const statuses = ['Nuevo', 'En revisión', 'Cerrado'];
 export const timeframes = ['Por definir', 'Esta semana', 'Este mes'];
 export const kinds = {
   greeting: 'Saludo',
+  identity: 'Presentación del asistente',
   faq: 'Consulta resuelta',
   lead: 'Interés de contacto',
   handoff: 'Derivación humana',
@@ -20,20 +21,29 @@ function normalize(text) {
 }
 
 export function classify(message, previousTopics = [], source = 'web') {
-  const words = new Set(normalize(message).match(/[a-z]+/g));
+  const normalized = normalize(message);
+  const words = new Set(normalized.match(/[a-z]+/g));
   const reply = (kind, answer, entries) => ({ kind, answer, entries, source });
-  if (['persona', 'humano', 'humana', 'asesor', 'asesora', 'agente', 'reclamo'].some(word => words.has(word))) {
-    return reply('handoff', 'Puedo dejar una solicitud de derivación en el panel de esta demo.');
+  if (/\b(?:quien eres|con quien hablo|con quien estoy hablando|eres (?:una? )?(?:persona|bot|ia|asistente|agente))\b/.test(normalized)) {
+    return reply('identity', 'Soy el asistente virtual de ' + knowledge.business + '. Puedo orientarte sobre los talleres y tomar solicitudes para el equipo.');
+  }
+  if (['persona', 'humano', 'humana', 'asesor', 'asesora', 'agente', 'reclamo'].some(word => words.has(word))
+    || /\b(?:hablar con (?:el )?equipo|ayuda del equipo|orientacion del equipo)\b/.test(normalized)) {
+    return reply('handoff', 'Claro. Puedo tomar tu solicitud para que el equipo del taller la revise.');
   }
   if (['reservar', 'reserva', 'inscribir', 'inscribirme', 'contacto', 'contacten', 'cotizar', 'cotizacion'].some(word => words.has(word))) {
-    return reply('lead', 'Puedes registrar una solicitud de contacto en la demo. Indica el tema y para cuándo te interesa, junto con un alias y un correo ficticio.');
+    return reply('lead', 'Claro. Dime qué taller te interesa y para cuándo. Puedes dejar un contacto para que el equipo revise tu solicitud.');
   }
   if (['hola', 'buenas', 'gracias'].some(word => words.has(word)) && words.size <= 3) {
     return reply('greeting', 'Puedo ayudarte con precios, horarios o talleres. También puedes pedir una reserva o hablar con una persona.');
   }
   const matches = knowledge.entries.filter(entry => entry.terms.some(term => words.has(normalize(term))));
   if (!matches.length && ['eso', 'incluye', 'detalles', 'entonces'].some(word => words.has(word))) {
-    matches.push(...knowledge.entries.filter(entry => previousTopics.includes(entry.id)));
+    const contextual = knowledge.entries.filter(entry => previousTopics.includes(entry.id));
+    if (contextual.length) {
+      const answer = contextual.map(entry => entry.followup ?? entry.answer).join('\n\n');
+      return { ...reply('faq', answer, contextual), contextual: true };
+    }
   }
   if (matches.length) {
     return reply('faq', matches.map(entry => entry.answer).join('\n\n'), matches);

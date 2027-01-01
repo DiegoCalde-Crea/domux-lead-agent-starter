@@ -14,8 +14,15 @@ test('clasifica preguntas con tildes y combina respuestas de la base', () => {
 
 test('prioriza la derivación humana y reconoce el interés de reserva', () => {
   assert.equal(classify('Un asesor para reservar').kind, 'handoff');
+  assert.equal(classify('Necesito ayuda del equipo').kind, 'handoff');
   assert.equal(classify('Quiero cotización de precios').kind, 'lead');
   assert.equal(classify('¿Qué precios tienen?').kind, 'faq');
+});
+
+test('se presenta como asistente cuando le preguntan su identidad', () => {
+  assert.match(classify('¿Con quién hablo?').answer, /Soy el asistente virtual de Taller Nube/);
+  assert.equal(classify('¿Eres una persona?').kind, 'identity');
+  assert.equal(classify('¿Eres una IA?').kind, 'identity');
 });
 
 test('exige consentimiento y un correo ficticio antes de registrar', () => {
