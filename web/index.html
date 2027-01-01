@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>Demo de atención | DOMUX</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar-inner"><span class="brand">DOMUX</span><span class="local">Demo local</span></div>
+  </header>
+  <main class="wrap">
+    <h1>Atención y captación</h1>
+    <p class="intro">Prueba el asistente de un taller ficticio y sigue cada solicitud desde el panel.</p>
+    <p id="storage-error" class="error" role="alert" hidden></p>
+    <div class="workspace">
+      <section class="card chat" aria-labelledby="chat-title">
+        <div class="card-head">
+          <div id="avatar" class="avatar" aria-hidden="true"></div>
+          <div><h2 id="chat-title"></h2><p id="mode">Asistente de demostración</p></div>
+        </div>
+        <div id="conversation" class="conversation" role="log" aria-label="Conversación"></div>
+        <div class="chat-controls">
+          <div id="prompts" class="prompts" aria-label="Preguntas sugeridas"></div>
+          <form id="message-form" class="composer">
+            <label for="message" class="sr-only">Mensaje</label>
+            <input id="message" required maxlength="400" placeholder="Escribe tu consulta…" autocomplete="off">
+            <button type="submit" class="primary">Enviar</button>
+          </form>
+          <button id="open-lead" class="link" type="button">Registrar solicitud</button>
+        </div>
+        <form id="lead-form" class="lead-form" hidden>
+          <h3 id="lead-title" tabindex="-1">Registrar solicitud</h3>
+          <label for="alias">Alias ficticio</label>
+          <input id="alias" name="alias" required maxlength="60" placeholder="Visitante demo" autocomplete="off">
+          <label for="email">Correo ficticio</label>
+          <input id="email" name="email" type="email" required maxlength="120" placeholder="visitante@example.com" autocomplete="off">
+          <label class="consent"><input type="checkbox" name="consent" required> Acepto guardar estos datos ficticios en este navegador para probar el seguimiento.</label>
+          <p id="lead-error" class="error" role="alert" hidden></p>
+          <div class="form-actions"><button type="submit" class="primary">Guardar solicitud</button><button id="cancel-lead" type="button" class="link">Cancelar</button></div>
+        </form>
+      </section>
+      <section class="card panel" aria-labelledby="panel-title">
+        <div class="card-head panel-head"><div><h2 id="panel-title">Panel de seguimiento</h2><p>Solicitudes y actividad de este navegador</p></div></div>
+        <div class="metrics" aria-label="Totales">
+          <div><strong id="total-leads">0</strong><span>Solicitudes</span></div>
+          <div><strong id="total-open">0</strong><span>Abiertas</span></div>
+          <div><strong id="total-handoff">0</strong><span>Derivaciones</span></div>
+        </div>
+        <div class="panel-switch" aria-label="Vista del panel">
+          <button type="button" id="show-leads" aria-pressed="true">Solicitudes</button>
+          <button type="button" id="show-events" aria-pressed="false">Actividad</button>
+        </div>
+        <div id="leads" class="results" aria-label="Solicitudes"></div>
+        <div id="events" class="results" aria-label="Actividad" hidden></div>
+        <footer class="panel-footer"><button type="button" id="reset" class="link">Borrar datos de la demo</button></footer>
+      </section>
+    </div>
+    <p class="footnote">Usa datos ficticios. La demo no envía mensajes ni contacta a ninguna persona.</p>
+  </main>
+</body>
+</html>
