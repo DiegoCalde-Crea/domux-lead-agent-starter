@@ -38,6 +38,11 @@ h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.06; letter-spacing: -.0
 .bubble button { margin-top: 6px; }
 .chat-controls, .lead-form, .panel-footer { padding: 15px 19px; border-top: 1px solid var(--border); }
 .chat-controls > .link { margin-top: 10px; }
+.chat-options { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+.remember { display: flex; align-items: flex-start; gap: 5px; color: var(--muted); font-size: .8rem; margin-top: 7px; }
+.remember input { accent-color: var(--green); margin: 2px 0 0; }
+.pause { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; padding: 9px 10px; background: #fff2d8; border-radius: 8px; margin-bottom: 9px; font-size: .84rem; }
+button:disabled, input:disabled { opacity: .65; cursor: default; }
 .prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .prompts button, .panel-switch button, select { background: #fff; color: var(--green); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: .85rem; }
 .prompts button:hover, .panel-switch button:hover { background: var(--soft); }
@@ -50,6 +55,8 @@ input::placeholder { color: #607064; }
 .lead-form { display: grid; gap: 8px; }
 .lead-form h3 { font-size: 1rem; margin-bottom: 4px; }
 .lead-form label { font-size: .88rem; }
+.qualify { display: flex; flex-wrap: wrap; gap: 8px; }
+.qualify label { flex: 1 1 140px; display: grid; gap: 4px; }
 .consent { display: flex; align-items: flex-start; gap: 7px; line-height: 1.4; margin-block: 5px; }
 .consent input { accent-color: var(--green); }
 .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }

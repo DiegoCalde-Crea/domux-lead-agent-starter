@@ -1,5 +1,6 @@
 import { knowledge } from './knowledge.mjs';
-import { capture, classify, emptyState, kinds, recordInteraction, statuses, updateStatus } from './domain.mjs';
+import { channels, simulatedChannel } from './channel.mjs';
+import { capture, classify, emptyState, kinds, recordInteraction, resumeAssistant, simulateFollowup, statuses, timeframes, updateStatus } from './domain.mjs';
 
 const byId = id => document.getElementById(id);
 const storageKey = 'domux-lead-starter:v1';
@@ -9,10 +10,13 @@ const conversation = byId('conversation');
 const messageInput = byId('message');
 const leadForm = byId('lead-form');
 let leadKind = 'lead';
+let leadSource = 'web';
 let leadTrigger = null;
 let state = load();
+let session = state.memory ?? { turns: [], topics: [] };
 let modelEnabled = false;
 let revision = 0;
+let busy = false;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -62,10 +66,34 @@ function bubble(text, sender = 'assistant') {
   return wrapper;
 }
 
-function openForm(kind, trigger) {
+function displayTurn(turn) {
+  const wrapper = bubble(turn.text, turn.sender);
+  if (turn.action) {
+    const button = element('button', turn.action === 'lead' ? 'Registrar solicitud' : 'Pedir derivación', 'link');
+    button.type = 'button';
+    button.addEventListener('click', () => openForm(turn.action, button, turn.source));
+    wrapper.append(button);
+    conversation.scrollTop = conversation.scrollHeight;
+  }
+}
+
+function restoreChat() {
+  conversation.replaceChildren();
+  bubble(knowledge.greeting);
+  for (const turn of session.turns) displayTurn(turn);
+}
+
+function addTurn(turn) {
+  session = { ...session, turns: [...session.turns, turn].slice(-40) };
+  displayTurn(turn);
+}
+
+function openForm(kind, trigger, source = 'web') {
   leadKind = kind;
+  leadSource = source;
   leadTrigger = trigger;
   byId('lead-title').textContent = kind === 'handoff' ? 'Solicitar derivación humana' : 'Registrar solicitud';
+  if (!byId('topic').value && session.topics.length === 1) byId('topic').value = session.topics[0];
   leadForm.hidden = false;
   byId('lead-error').hidden = true;
   byId('lead-title').focus();
@@ -92,29 +120,38 @@ async function improve(entry, original) {
   return original;
 }
 
-async function send(value) {
-  const message = value.trim();
-  if (!message) return;
-  bubble(message, 'visitor');
-  const result = classify(message);
-  if (change(current => recordInteraction(current, result, now()))) render();
-  const currentRevision = revision;
-  const reply = modelEnabled && result.entries?.length === 1
-    ? await improve(result.entries[0], result.answer)
-    : result.answer;
-  if (currentRevision !== revision) return;
-  const answer = bubble(reply);
-  if (['lead', 'handoff', 'unknown'].includes(result.kind)) {
-    const kind = result.kind === 'lead' ? 'lead' : 'handoff';
-    const button = element('button', kind === 'lead' ? 'Registrar solicitud' : 'Pedir derivación', 'link');
-    button.type = 'button';
-    button.addEventListener('click', () => openForm(kind, button));
-    answer.append(button);
-    conversation.scrollTop = conversation.scrollHeight;
+function renderControls() {
+  const paused = state.paused === true;
+  byId('pause').hidden = !paused;
+  byId('remember').checked = Boolean(state.memory);
+  for (const control of document.querySelectorAll('#message-form input, #message-form button, #prompts button, #sample-channel')) {
+    control.disabled = paused || busy;
   }
 }
 
+async function send(value, source = 'web') {
+  const message = value.trim();
+  if (!message || busy || state.paused) return;
+  addTurn({ text: message, sender: 'visitor' });
+  const result = classify(message, session.topics, source);
+  if (result.entries) session = { ...session, topics: result.entries.map(entry => entry.id) };
+  const currentRevision = revision;
+  let reply = result.answer;
+  if (modelEnabled && result.entries?.length === 1) {
+    busy = true;
+    renderControls();
+    reply = await improve(result.entries[0], result.answer);
+    busy = false;
+    renderControls();
+  }
+  if (currentRevision !== revision) return;
+  const action = result.kind === 'unknown' ? 'handoff' : ['lead', 'handoff'].includes(result.kind) ? result.kind : null;
+  addTurn({ text: reply, sender: 'assistant', action, source });
+  if (change(current => recordInteraction(current.memory ? { ...current, memory: session } : current, result, now()))) render();
+}
+
 function render() {
+  renderControls();
   byId('total-leads').textContent = state.leads.length;
   byId('total-open').textContent = state.leads.filter(lead => lead.status !== 'Cerrado').length;
   byId('total-handoff').textContent = state.leads.filter(lead => lead.kind === 'handoff').length;
@@ -125,6 +162,22 @@ function render() {
     const row = element('article', '', 'row');
     const details = element('div');
     details.append(element('h3', lead.alias), element('p', lead.email), element('p', kinds[lead.kind]));
+    const qualification = [knowledge.entries.find(entry => entry.id === lead.topic)?.label, lead.timeframe, channels[lead.source]].filter(Boolean);
+    if (qualification.length) details.append(element('p', qualification.join(' · ')));
+    if (lead.lastFollowup) {
+      details.append(element('p', 'Seguimiento simulado registrado'));
+    } else if (lead.status !== 'Cerrado') {
+      const followup = element('button', 'Simular seguimiento', 'link');
+      followup.type = 'button';
+      followup.setAttribute('aria-label', 'Simular seguimiento de ' + lead.alias);
+      followup.addEventListener('click', () => {
+        if (change(current => simulateFollowup(current, lead.id, now()))) {
+          render();
+          byId('show-leads').focus();
+        }
+      });
+      details.append(followup);
+    }
     const select = element('select');
     select.setAttribute('aria-label', 'Estado de ' + lead.alias);
     for (const value of statuses) select.append(new Option(value, value));
@@ -164,7 +217,10 @@ function showPanel(view) {
 
 byId('chat-title').textContent = knowledge.business;
 byId('avatar').textContent = knowledge.business.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
-bubble(knowledge.greeting);
+restoreChat();
+byId('topic').append(new Option('Por definir', ''));
+for (const entry of knowledge.entries) byId('topic').append(new Option(entry.label, entry.id));
+for (const timeframe of timeframes) byId('timeframe').append(new Option(timeframe, timeframe));
 for (const entry of knowledge.entries) {
   const button = element('button', entry.label);
   button.type = 'button';
@@ -177,23 +233,49 @@ byId('message-form').addEventListener('submit', event => {
   messageInput.value = '';
 });
 byId('open-lead').addEventListener('click', event => openForm('lead', event.currentTarget));
+byId('sample-channel').addEventListener('click', () => send(simulatedChannel.sample, simulatedChannel.id));
+byId('remember').addEventListener('change', event => {
+  const remember = event.currentTarget.checked;
+  change(current => ({ ...current, memory: remember ? session : null }));
+  renderControls();
+});
+byId('resume').addEventListener('click', () => {
+  if (change(current => resumeAssistant(current, now()))) {
+    render();
+    messageInput.focus();
+  }
+});
 byId('cancel-lead').addEventListener('click', () => closeForm(true));
 leadForm.addEventListener('submit', event => {
   event.preventDefault();
   const fields = new FormData(leadForm);
   const error = byId('lead-error');
+  const confirmation = {
+    text: leadKind === 'handoff'
+      ? 'Tu derivación quedó registrada. El asistente está en pausa hasta que se reanude desde la demo.'
+      : 'Tu solicitud quedó registrada en el panel.',
+    sender: 'assistant'
+  };
   try {
-    const saved = change(current => capture(current, {
-      alias: fields.get('alias'),
-      email: fields.get('email'),
-      consent: fields.has('consent'),
-      kind: leadKind
-    }, crypto.randomUUID(), now()));
+    const saved = change(current => {
+      const next = capture(current, {
+        alias: fields.get('alias'),
+        email: fields.get('email'),
+        consent: fields.has('consent'),
+        kind: leadKind,
+        topic: fields.get('topic'),
+        timeframe: fields.get('timeframe'),
+        source: leadSource
+      }, crypto.randomUUID(), now());
+      return current.memory
+        ? { ...next, memory: { ...session, turns: [...session.turns, confirmation].slice(-40) } }
+        : next;
+    });
     if (!saved) throw new Error('No se guardó la solicitud. Revisa el almacenamiento local.');
     closeForm(true);
     showPanel('leads');
     render();
-    bubble('Tu solicitud quedó registrada en el panel.');
+    addTurn(confirmation);
   } catch (failure) {
     error.textContent = failure.message;
     error.hidden = false;
@@ -212,11 +294,11 @@ byId('reset').addEventListener('click', () => {
   }
   revision++;
   state = emptyState();
+  session = { turns: [], topics: [] };
   closeForm(false);
   showPanel('leads');
   render();
-  conversation.replaceChildren();
-  bubble(knowledge.greeting);
+  restoreChat();
 });
 window.addEventListener('storage', event => {
   if (event.key !== storageKey && event.key !== null) return;
@@ -227,4 +309,5 @@ render();
 fetch('/api/config').then(response => response.json()).then(config => {
   modelEnabled = config.modelEnabled === true;
   if (modelEnabled) byId('mode').textContent = 'Modelo local habilitado';
+  byId('sample-channel').hidden = config.channelSimulatorEnabled !== true;
 }).catch(() => {});

@@ -8,7 +8,8 @@ const files = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
   ['/domain.mjs', ['domain.mjs', 'text/javascript']],
-  ['/knowledge.mjs', ['knowledge.mjs', 'text/javascript']]
+  ['/knowledge.mjs', ['knowledge.mjs', 'text/javascript']],
+  ['/channel.mjs', ['channel.mjs', 'text/javascript']]
 ]);
 
 function json(response, status, payload) {
@@ -54,7 +55,9 @@ export function createApp(env = process.env, fetcher = fetch) {
       return json(response, 403, { error: 'Local host required' });
     }
     const path = request.url.split('?')[0];
-    if (request.method === 'GET' && path === '/api/config') return json(response, 200, { modelEnabled: enabled });
+    if (request.method === 'GET' && path === '/api/config') {
+      return json(response, 200, { modelEnabled: enabled, channelSimulatorEnabled: env.CHANNEL_SIMULATOR_ENABLED === 'true' });
+    }
     if (request.method === 'POST' && path === '/api/answer') {
       if (!enabled) return json(response, 404, { error: 'Model disabled' });
       if (request.headers.origin !== 'http://' + host || request.headers['content-type'] !== 'application/json') {
